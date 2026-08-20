@@ -49,12 +49,15 @@ export const COOKIE_NAME_USER_ID = 'MMUSERID';
 export const COOKIE_NAME_CSRF = 'MMCSRF';
 export const COOKIE_NAME_AUTH_TOKEN = 'MMAUTHTOKEN';
 
-export const DEFAULT_HELP_LINK = 'https://docs.mattermost.com/guides/collaborate.html';
-export const DEFAULT_ACADEMY_LINK = 'https://academy.mattermost.com/';
-export const DEFAULT_TE_REPORT_PROBLEM_LINK = 'https://mattermost.com/pl/report-a-bug';
-export const DEFAULT_EE_REPORT_PROBLEM_LINK = 'https://support.mattermost.com/hc/en-us/requests/new';
-export const DEFAULT_UPGRADE_LINK = 'https://forum.mattermost.com/t/mattermost-desktop-app-5-11-important-compatibility-notice/22599';
-export const DEFAULT_CHANGELOG_LINK = 'https://docs.mattermost.com/help/apps/desktop-changelog.html';
+// RU-fork («Мост»): все внешние ссылки Mattermost заменены на внутренний
+// ИТ-портал. Замените most.corp.local на свой домен справочной системы.
+// Для полного скрытия пункта меню helpLink поддерживает null (см. buildConfig.ts).
+export const DEFAULT_HELP_LINK = 'https://most.corp.local/help';
+export const DEFAULT_ACADEMY_LINK = 'https://most.corp.local/academy';
+export const DEFAULT_TE_REPORT_PROBLEM_LINK = 'https://most.corp.local/report-a-bug';
+export const DEFAULT_EE_REPORT_PROBLEM_LINK = 'https://most.corp.local/report-a-bug';
+export const DEFAULT_UPGRADE_LINK = 'https://most.corp.local/upgrade';
+export const DEFAULT_CHANGELOG_LINK = 'https://most.corp.local/changelog';
 
 export const ModalConstants = {
     SETTINGS_MODAL: 'settingsModal',
