@@ -556,8 +556,11 @@ func (s *ServiceSettings) SetDefaults(isUpdate bool) {
 		s.EnableClientPerformanceDebugging = new(false)
 	}
 
+	// RU-fork («Мост»): автообращение к securityupdatecheck.mattermost.com
+	// по умолчанию выключено. Бюллетени безопасности отслеживает ИТ-отдел;
+	// при желании включить зеркало — env MM_SECURITY_UPDATE_CHECK_URL.
 	if s.EnableSecurityFixAlert == nil {
-		s.EnableSecurityFixAlert = new(true)
+		s.EnableSecurityFixAlert = new(false)
 	}
 
 	if s.EnableInsecureOutgoingConnections == nil {
@@ -1672,8 +1675,10 @@ func (s *LogSettings) SetDefaults() {
 		s.EnableWebhookDebugging = new(true)
 	}
 
+	// RU-fork («Мост»): внешняя диагностика (Sentry) по умолчанию выключена —
+	// контур развёртывания не имеет доступа к внешним сервисам.
 	if s.EnableDiagnostics == nil {
-		s.EnableDiagnostics = new(true)
+		s.EnableDiagnostics = new(false)
 	}
 
 	if s.EnableSentry == nil {
@@ -2881,16 +2886,18 @@ type LocalizationSettings struct {
 }
 
 func (s *LocalizationSettings) SetDefaults() {
+	// RU-fork («Мост»): русская локаль по умолчанию для новых инсталляций.
+	// Персонально переключается пользователем в Profile → Display.
 	if s.DefaultServerLocale == nil {
-		s.DefaultServerLocale = new(DefaultLocale)
+		s.DefaultServerLocale = new("ru")
 	}
 
 	if s.DefaultClientLocale == nil {
-		s.DefaultClientLocale = new(DefaultLocale)
+		s.DefaultClientLocale = new("ru")
 	}
 
 	if s.AvailableLocales == nil {
-		s.AvailableLocales = new("")
+		s.AvailableLocales = new("ru,en")
 	}
 
 	if s.EnableExperimentalLocales == nil {

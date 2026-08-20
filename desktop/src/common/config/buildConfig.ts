@@ -34,7 +34,10 @@ const buildConfig: BuildConfig = {
     academyLink: DEFAULT_ACADEMY_LINK,
     upgradeLink: DEFAULT_UPGRADE_LINK,
     enableServerManagement: true,
-    enableUpdateNotifications: true,
+    // RU-fork («Мост»): проверка обновлений на releases.mattermost.com
+    // выключена — пакеты раздаёт ИТ-отдел (MSI/DMG через Intune/SCCM/Ansible
+    // или внутренний сервер обновлений). При включении укажите внутренний URL.
+    enableUpdateNotifications: false,
     updateNotificationURL: 'https://releases.mattermost.com/desktop',
     macAppStoreUpdateURL: 'macappstore://apps.apple.com/us/app/mattermost-desktop/id1614666244',
     windowsStoreUpdateURL: 'ms-windows-store://pdp/?productid=XP8BR8MH3LPKLT',

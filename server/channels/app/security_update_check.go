@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"runtime"
 	"strconv"
 
@@ -31,6 +32,16 @@ const (
 	PropSecurityActiveUserCount = "auc"
 	PropSecurityUnitTests       = "ut"
 )
+
+// securityUpdateCheckURL returns the endpoint used to fetch security bulletins.
+// RU-fork («Мост»): в изолированном контуре адрес можно переопределить
+// переменной окружения MM_SECURITY_UPDATE_CHECK_URL (внутреннее зеркало-прокси).
+func securityUpdateCheckURL() string {
+	if u := os.Getenv("MM_SECURITY_UPDATE_CHECK_URL"); u != "" {
+		return u
+	}
+	return PropSecurityURL
+}
 
 func (s *Server) DoSecurityUpdateCheck() {
 	if !*s.platform.Config().ServiceSettings.EnableSecurityFixAlert {
@@ -87,7 +98,7 @@ func (s *Server) DoSecurityUpdateCheck() {
 			v.Set(PropSecurityTeamCount, strconv.FormatInt(teamCount, 10))
 		}
 
-		res, err := http.Get(PropSecurityURL + "/security?" + v.Encode())
+		res, err := http.Get(securityUpdateCheckURL() + "/security?" + v.Encode())
 		if err != nil {
 			mlog.Error("Failed to get security update information from Mattermost.")
 			return
@@ -110,7 +121,7 @@ func (s *Server) DoSecurityUpdateCheck() {
 						return
 					}
 
-					resBody, err := http.Get(PropSecurityURL + "/bulletins/" + bulletin.Id)
+					resBody, err := http.Get(securityUpdateCheckURL() + "/bulletins/" + bulletin.Id)
 					if err != nil {
 						mlog.Error("Failed to get security bulletin details")
 						return
