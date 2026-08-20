@@ -269,6 +269,7 @@ LDAP-модуль всё равно рекомендуем для автозап
 | 6 | Ссылки «Помощь/О программе/Условия/Приватность» | `public/model/config.go:173-177` (`SupportSettingsDefault*Link`) | mattermost.com | В config.json → внутренний портал ИТ (это просто дефолты настроек) |
 | 7 | Загрузка предустановленных плагинов (calls, nps, marketplace) | `server/build/manifest.txt`, `channels/app/plugin_install.go` | GitHub Releases при сборке | Сборка в контуре: артефакты в Nexus; убрать из manifest ненужные |
 | 8 | Проверка версий клиентами (`/api/v4/system/ping` клиенту сообщает `LatestVersion` — поле сервер берёт из сбора, не из интернета) | `channels/api4/system.go` | — | нет исходящих; поле можно занулить |
+| 9 | Скачивание новой версии бинарника (консольная команда upgrade, только Linux) | `platform/services/upgrader/upgrader_linux.go` | `releases.mattermost.com` | Не использовать `mattermost upgrade`; обновляться пакетами/CI. По запросу — env-переопределение по образцу security-check (§8, этап 2) |
 
 Прим: RudderStack-телеметрия в актуальной community-ветке отправкой из OSS-кода
 не выполняется (осталась в enterprise/cloud); пунктов 1–3 достаточно.
@@ -370,7 +371,7 @@ GitHub Releases плагинов, Electron-бинари, JDK/Gradle, CocoaPods.
 
 ## 8. Контрольный список патчей форка
 
-Сделано (ветка `arena/01a01ebb-most`, commit `feat(ru-adaptation)`):
+### Этап 1 — дефолты «независимости» (сделано, commit `feat(ru-adaptation)`)
 
 | Файл | Изменение |
 |---|---|
@@ -378,18 +379,31 @@ GitHub Releases плагинов, Electron-бинари, JDK/Gradle, CocoaPods.
 | `server/channels/app/security_update_check.go` | URL из env `MM_SECURITY_UPDATE_CHECK_URL` |
 | `desktop/src/common/config/buildConfig.ts` | `enableUpdateNotifications: false` |
 
-Планируется (по этому документу):
+### Этап 2 — LDAP без лицензии + обвязка (сделано)
 
-1. `server/channels/ldap/` — свой LDAP-драйвер (раздел 3.2) + снятие
-   лицензионного гейта в `channels/app/login.go`, `api4/ldap.go`.
-2. `config-example-ru.json` — эталонный конфиг для контура (LDAP, MinIO,
-   внутренний marketplace, отключённые внешние вызовы).
-3. `desktop/src/common/constants.ts` — внутренние ссылки меню.
-4. `mobile/assets/base/config.json` — внутренние URL'ы, DefaultServerUrl.
-5. Возврат `webapp/` + `make webapp` в сборку; CI-проверка перевода
-   (процент ключей в `ru.json`).
-6. Скрипт `scripts/audit-external-calls.sh`: grep по списку доменов из 5.1–5.3
-   в CI, чтобы новые upstream-коммиты не приносили скрытые внешние вызовы.
+| Что | Где |
+|---|---|
+| Свободный LDAP-драйвер (логин, JIT-создание, синк профилей, деактивация уволенных, группы, фото из AD, диагностика): `server/channels/ldap/{ldap,connection,users,groups,sync,diagnostics}.go` | реализация раздела 3.2 |
+| Подключение в community-сборку без build-тегов | `server/enterprise/rufork_ldap.go` |
+| Зависимость `go-ldap/ldap/v3 v3.4.14` | `server/go.mod` (после первого `go mod tidy` допишется go.sum) |
+| Снятие лицензионного гейта: `api4/ldap.go` (8 проверок), `app/ldap.go` (SyncLdap, TestLdap*, ...), `app/login.go` (фото из AD) | `if License()...` → `if a.Ldap() == nil` |
+| Эталонный конфиг контура (AD/LDAPS, PostgreSQL, MinIO, SMTP, всё внешнее off) | `server/config-example-ru.json` |
+| Внутренние ссылки меню desktop | `desktop/src/common/constants.ts` |
+| Внутренние URL mobile | `mobile/assets/base/config.json` |
+| Аудит внешних вызовов (CI-ready, exit code) | `scripts/audit-external-calls.{ps1,sh}` |
+| Полнота перевода en→ru (CI-ready, exit code) | `scripts/check-translation-coverage.{ps1,sh}` |
+| Возврат webapp (одна команда) | `scripts/restore-webapp.{ps1,sh}` — инструкция `docs/HOW-IT-WORKS.md` §3 |
+
+### Этап 3 — осталось (по приоритету)
+
+1. Прогнать `go build`/стендовые тесты LDAP-драйвера на реальном AD (код
+   написан без компилятора в песочнице — возможны мелкие правки сигнатур).
+2. Возврат `webapp/` в репозиторий команды (локально: `scripts\restore-webapp.ps1`,
+   затем commit — в песочницу не влез по лимитам размера).
+3. CI-конвейер: `audit-external-calls` + `check-translation-coverage` как
+   обязательные проверки.
+4. Push-уведомления: self-hosted шлюз (§5.4) + RuStore Push SDK в mobile.
+5. Ребрендинг: иконки/имена пакетов desktop+mobile, «SiteName: Мост».
 
 ---
 

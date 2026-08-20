@@ -16,9 +16,12 @@
 
 ## С чего начать
 
-1. **`docs/RU-ADAPTATION.md`** — анализ кода и полный план модификаций для
+1. **`docs/HOW-IT-WORKS.md`** — как всё устроено простыми словами + команды для
+   локальной настройки Windows (`c:\github\most`): вернуть webapp, собрать,
+   проверить.
+2. **`docs/RU-ADAPTATION.md`** — анализ кода и полный план модификаций для
    российской компании: LDAP, русификация, независимость от внешних сервисов.
-2. **`docs/FORK_NOTES.md`** — что именно вошло в снапшот, что вырезано и как
+3. **`docs/FORK_NOTES.md`** — что именно вошло в снапшот, что вырезано и как
    восстановить вырезанное (web-клиент, локали, e2e-тесты).
 
 ## Ключевые факты о форке (кратко)
@@ -38,19 +41,35 @@
   внутренний контур» (см. раздел 3), push и маркетплейс настраиваются на
   собственную инфраструктуру.
 
-## Изменения, внесённые форком (commit `feat(ru-adaptation)`)
+## Изменения, внесённые форком
+
+**Этап 1 — дефолты независимости** (commit `feat(ru-adaptation)`):
 
 1. `server/public/model/config.go` — дефолтная локаль `ru` (сервер и клиент),
    `LogSettings.EnableDiagnostics = false` (отключает и Sentry по умолчанию),
    `ServiceSettings.EnableSecurityFixAlert = false`, NPS-плагин опросов не
    включается автоматически.
 2. `server/channels/app/security_update_check.go` — URL проверки security-бюллетеней
-   можно переопределять переменной окружения `MM_SECURITY_UPDATE_CHECK_URL`
-   (пустое значение + `EnableSecurityFixAlert=true` — использовать внутренний
-   прокси-зеркало).
+   можно переопределять переменной окружения `MM_SECURITY_UPDATE_CHECK_URL`.
 3. `desktop/src/common/config/buildConfig.ts` — автообновление через
-   `releases.mattermost.com` выключено по умолчанию; обновления раздаёт ИТ-отдел
-   (MSI/DMG/Intune или внутренний сервер).
+   `releases.mattermost.com` выключено по умолчанию; обновления раздаёт ИТ-отдел.
+
+**Этап 2 — LDAP без лицензии** (commit `feat(ldap)`):
+
+4. `server/channels/ldap/` — собственный драйвер LDAP/AD на открытой
+   библиотеке `go-ldap` (MIT): вход по AD, JIT-создание пользователей,
+   периодическая синхронизация (worker+scheduler), группы, фото из каталога,
+   диагностика соединения. Подключается в community-сборке автоматически
+   (`server/enterprise/rufork_ldap.go`).
+5. Сняты все лицензионные проверки LDAP в `api4/ldap.go` и `channels/app/`.
+6. `server/config-example-ru.json` — эталонный конфиг изолированного контура
+   (AD/LDAPS, PostgreSQL, MinIO, SMTP, телеметрия/маркетплейс off).
+7. Desktop/mobile: внешние ссылки заменены на внутренний портал
+   (`most.corp.local` — поменяйте на свой).
+8. Скрипты: `scripts/restore-webapp.ps1` (вернуть web-клиент),
+   `scripts/audit-external-calls.ps1` (аудит внешних вызовов),
+   `scripts/check-translation-coverage.ps1` (полнота перевода) — у всех есть
+   bash-варианты для CI.
 
 ## Сборка (справочно)
 
