@@ -1,0 +1,35 @@
+{
+    "AuthUrlScheme": "mmauth://",
+    "AuthUrlSchemeDev": "mmauthbeta://",
+    "DefaultServerUrl": "",
+    "DefaultServerName": "",
+    "TestServerUrl": "http://localhost:8065",
+    "AutoSelectServerUrl": false,
+
+    "WebsiteURL": "https://most.corp.local",
+    "ServerNoticeURL": "https://most.corp.local/notices/server",
+    "MobileNoticeURL": "https://most.corp.local/notices/mobile",
+
+    "RudderApiKey": "",
+
+    "SentryEnabled": false,
+    "SentryDsnIos": "",
+    "SentryDsnAndroid": "",
+    "SentryOptions": {
+        "deactivateStacktraceMerging": true,
+        "autoBreadcrumbs": {
+            "xhr": false,
+            "console": true
+        },
+        "severityLevelFilter": ["fatal"]
+    },
+
+    "ShowReview": false,
+    "ShowOnboarding": false,
+
+    "ExperimentalNormalizeMarkdownLinks": false,
+    "CustomRequestHeaders": {},
+    "CollectNetworkMetrics": false,
+    "EnablePostListPerformance": false,
+    "EnableObservableProfiling": false
+}

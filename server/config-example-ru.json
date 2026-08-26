@@ -1,0 +1,220 @@
+{
+  "_комментарий": [
+    "Эталонный конфиг форка «Мост» для изолированного корпоративного контура.",
+    "Скопируйте в config.json (рядом с бинариком mattermost) и заполните пароли.",
+    "Все внешние вызовы (телеметрия, Sentry, security-check, маркетплейс, push MHPNS)",
+    "выключены. Ключи соответствуют server/public/model/config.go.",
+    "Проверить схему после правок: mattermost config validate (или mmctl config validate)."
+  ],
+
+  "ServiceSettings": {
+    "SiteURL": "https://most.corp.local",
+    "ListenAddress": ":8065",
+    "ConnectionSecurity": "TLS",
+    "TLSCertFile": "/etc/most/certs/most.corp.local.crt",
+    "TLSKeyFile": "/etc/most/certs/most.corp.local.key",
+    "Forward80To443": true,
+    "ReadTimeout": 300,
+    "WriteTimeout": 300,
+    "MaximumLoginAttempts": 10,
+    "EnableSecurityFixAlert": false,
+    "EnableCors": false,
+    "AllowCorsFrom": "",
+    "ClusterLogs": true,
+    "EnableAPIv3Tests": false,
+    "EnableBotEmailAddress": true,
+    "DisableLegacyMFA": true,
+    "EnableSVGs": false,
+    "ThreadAutofollow": true,
+    "CollapsedThreads": "always_on",
+    "LicensingPortalUrl": ""
+  },
+
+  "TeamSettings": {
+    "SiteName": "Мост",
+    "MaxUsersPerTeam": 250000,
+    "EnableTeamCreation": false,
+    "EnableUserCreation": false,
+    "RestrictCreationToDomains": "corp.local",
+    "EnableOpenServer": false,
+    "RestrictDirectMessage": "any",
+    "EnableCustomUserStatuses": true,
+    "EnableTownSquare": true,
+    "TownSquareDisplayName": "Общий",
+    "ExperimentalViewArchivedChannels": true
+  },
+
+  "SqlSettings": {
+    "DriverName": "postgres",
+    "DataSource": "postgres://most:ПАРОЛЬ_БД@db.corp.local:5432/most?sslmode=verify-full&sslrootcert=/etc/most/certs/internal-ca.crt&connect_timeout=10",
+    "DataSourceReplicas": [],
+    "DataSourceSearchReplicas": [],
+    "MaxIdleConns": 20,
+    "MaxOpenConns": 300,
+    "ConnMaxLifetimeMilliseconds": 3600000,
+    "MaxDataSourceDialect": "",
+    "QueryTimeout": 60,
+    "EnableSearch": true,
+    "PreferPostgresTextSearch": true
+  },
+
+  "FileSettings": {
+    "DriverName": "amazons3",
+    "AmazonS3AccessKeyId": "most-s3",
+    "AmazonS3SecretAccessKey": "ПАРОЛЬ_S3",
+    "AmazonS3Bucket": "most-files",
+    "AmazonS3PathPrefix": "",
+    "AmazonS3Region": "",
+    "AmazonS3Endpoint": "minio.corp.local:9000",
+    "AmazonS3SSL": true,
+    "AmazonS3SignV2": false,
+    "AmazonS3SSE": false,
+    "AmazonS3Trace": false
+  },
+
+  "EmailSettings": {
+    "EnableSignUpWithEmail": false,
+    "EnableSignInWithEmail": false,
+    "EnableSignInWithUsername": true,
+    "SendEmailNotifications": true,
+    "FeedbackName": "Мост — корпоративный мессенджер",
+    "FeedbackEmail": "most-noreply@corp.local",
+    "ReplyToAddress": "",
+    "SMTPServer": "smtp.corp.local",
+    "SMTPPort": 587,
+    "SMTPServerTimeout": 10,
+    "ConnectionSecurity": "STARTTLS",
+    "EnableSMTPAuth": true,
+    "SMTPUsername": "most-noreply@corp.local",
+    "SMTPPassword": "ПАРОЛЬ_SMTP",
+    "SendPushNotifications": false,
+    "PushNotificationServer": "",
+    "PushNotificationContents": "full",
+    "PushNotificationOfflineOnly": true,
+    "EnableEmailBatching": true,
+    "EmailBatchingBufferSize": 256,
+    "EmailBatchingInterval": 30
+  },
+
+  "LocalizationSettings": {
+    "DefaultServerLocale": "ru",
+    "DefaultClientLocale": "ru",
+    "AvailableLocales": "ru,en"
+  },
+
+  "LogSettings": {
+    "EnableConsole": true,
+    "ConsoleLevel": "INFO",
+    "ConsoleJson": true,
+    "EnableFile": true,
+    "FileLevel": "INFO",
+    "FileJson": true,
+    "FileLocation": "/var/log/most/",
+    "EnableWebhookDebugging": false,
+    "EnableDiagnostics": false,
+    "EnableSentry": false
+  },
+
+  "PasswordSettings": {
+    "MinimumLength": 12,
+    "Lowercase": true,
+    "Number": true,
+    "Uppercase": true,
+    "Symbol": true
+  },
+
+  "LdapSettings": {
+    "_совет": "См. docs/RU-ADAPTATION.md, раздел 3.3 — маппинг для MS AD / FreeIPA / ALD Pro",
+    "Enable": true,
+    "EnableSync": true,
+    "LdapServer": "dc01.corp.local",
+    "LdapPort": 636,
+    "ConnectionSecurity": "TLS",
+    "BaseDN": "DC=corp,DC=local",
+    "BindUsername": "CN=svc-most,OU=Service Accounts,DC=corp,DC=local",
+    "BindPassword": "ПАРОЛЬ_СЛУЖЕБНОЙ_УЗ",
+    "MaximumLoginAttempts": 10,
+    "UserFilter": "(&(objectCategory=Person)(sAMAccountName={0})(!(userAccountControl:1.2.840.113556.1.4.803:=2)))",
+    "GroupFilter": "(&(objectClass=group)(cn=MM-*))",
+    "GuestFilter": "",
+    "EnableAdminFilter": true,
+    "AdminFilter": "(memberOf=CN=MM-Admins,OU=Groups,DC=corp,DC=local)",
+    "FirstNameAttribute": "givenName",
+    "LastNameAttribute": "sn",
+    "EmailAttribute": "mail",
+    "UsernameAttribute": "sAMAccountName",
+    "NicknameAttribute": "displayName",
+    "IdAttribute": "objectSid",
+    "PositionAttribute": "title",
+    "LoginIdAttribute": "userPrincipalName",
+    "PictureAttribute": "thumbnailPhoto",
+    "SyncIntervalMinutes": 60,
+    "ReAddRemovedMembers": true,
+    "SkipCertificateVerification": false,
+    "PublicCertificateFile": "",
+    "PrivateKeyFile": "",
+    "QueryTimeout": 60,
+    "MaxPageSize": 1000,
+    "LoginFieldName": "Корпоративный логин (ivanov@corp.local)"
+  },
+
+  "SupportSettings": {
+    "TermsOfServiceLink": "https://most.corp.local/terms",
+    "PrivacyPolicyLink": "https://most.corp.local/privacy",
+    "AboutLink": "https://most.corp.local/about",
+    "HelpLink": "https://most.corp.local/help",
+    "ReportAProblemLink": "https://most.corp.local/report-a-bug",
+    "SupportEmail": "helpdesk@corp.local",
+    "EnableAskCommunityLink": false
+  },
+
+  "PluginSettings": {
+    "Enable": true,
+    "EnableUploads": true,
+    "EnableHealthCheck": true,
+    "Directory": "./plugins",
+    "ClientDirectory": "./client/plugins",
+    "MarketplaceURL": "https://nexus.corp.local/repository/most-plugins",
+    "EnableRemoteMarketplace": true,
+    "AutomaticPreinstalled": false,
+    "RequirePluginSignature": false
+  },
+
+  "PrivacySettings": {
+    "ShowEmailAddress": false,
+    "ShowFullName": true
+  },
+
+  "AnnouncementSettings": {
+    "EnableBanner": false,
+    "BannerText": "",
+    "BannerColor": "#000000",
+    "BannerTextColor": "#FFFFFF",
+    "AllowBannerDismissal": true,
+    "AdminNoticesEnabled": false,
+    "UserNoticesEnabled": false
+  },
+
+  "ThemeSettings": {
+    "EnableThemeSelection": true,
+    "DefaultTheme": "default",
+    "AllowCustomThemes": true,
+    "AllowedThemes": []
+  },
+
+  "ExperimentalSettings": {
+    "DisableWakeUpChecks": true,
+    "UseNewInAppSDK": false,
+    "AllowAsyncDeletions": false,
+    "EnableDefaultChannels": false,
+    "RemoveNotificationsTask": false,
+    "EnableOnboardingFlow": false,
+    "EnableGlobalDrafts": false
+  },
+
+  "PerformanceSettings": {
+    "SessionCacheTimeout": 600,
+    "MaxUserCacheSize": 100000,
+    "DiagnosticId": ""
+  }
+}
